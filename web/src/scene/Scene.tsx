@@ -16,55 +16,6 @@ const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆�
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
 
-// 上下渐变背景球（包裹相机），两端颜色可调
-function GradientBackground() {
-  // glb 相机视角很窄(~23°)，只看到渐变中间一条；陡度把可见窄带拉伸出完整过渡
-  const top = '#6f906f'
-  const bottom = '#dbd3b5'
-  const steep = 1.4
-
-  const uniforms = useMemo(
-    () => ({
-      uTop: { value: new THREE.Color() },
-      uBottom: { value: new THREE.Color() },
-      uSteep: { value: 1 },
-    }),
-    []
-  )
-  uniforms.uTop.value.set(top)
-  uniforms.uBottom.value.set(bottom)
-  uniforms.uSteep.value = steep
-
-  return (
-    <mesh scale={100}>
-      <sphereGeometry args={[1, 32, 32]} />
-      <shaderMaterial
-        side={THREE.BackSide}
-        depthWrite={false}
-        uniforms={uniforms}
-        vertexShader={/* glsl */ `
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `}
-        fragmentShader={/* glsl */ `
-          uniform vec3 uTop;
-          uniform vec3 uBottom;
-          uniform float uSteep;
-          varying vec3 vDir;
-          void main() {
-            // 以地平线(y=0)为中心按陡度拉伸，narrow-fov 下也能看到完整过渡
-            float t = clamp(vDir.y * uSteep * 0.5 + 0.5, 0.0, 1.0);
-            gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
-          }
-        `}
-      />
-    </mesh>
-  )
-}
-
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
   const c = {
@@ -87,8 +38,8 @@ function Lights() {
         rotationX={0}
         rotationY={0}
         rotationZ={0}
-        asBackground={false}
-        bgIntensity={0.4}
+        asBackground={true}
+        bgIntensity={0.9}
         bgBlur={0}
       />
       <hemisphereLight args={[c.hemiSky, c.hemiGround, c.hemiIntensity]} />
@@ -116,6 +67,8 @@ function Man2({
   dofBokehRef: MutableRefObject<number>
   dofRangeRef: MutableRefObject<number>
 }) {
+  const stickerBrightness = 0.5
+  const sticker0Brightness = 0.22 // 第一站贴纸正对主光，需要更暗
   const posX = 0
   const posY = 0.4
   const posZ = -0.7
@@ -160,6 +113,11 @@ function Man2({
       if (o.isMesh) {
         o.castShadow = true
         o.receiveShadow = true
+        // 贴纸：降低亮度与反光，避免在强环境光下过曝、文字看不清
+        if (o.material?.name?.startsWith('sticker')) {
+          o.material.color.setScalar(o.material.name === 'sticker0' ? sticker0Brightness : stickerBrightness)
+          o.material.roughness = 0.9
+        }
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
@@ -297,7 +255,7 @@ function Man2({
     const a = 1 - Math.pow(cam.damping, dt)
 
     // 1) 由履历锚点（文档坐标）算连续索引 s：
-    //    顶部 s≈-1，sysu 居中 s=0，hotsar=1 … zooop=4
+    //    顶部 s≈-1，首节点居中 s=0，第二个=1 … 末节点=M-1
     if (!anchorEls.current) {
       anchorEls.current = POINTS.map((n) => document.querySelector(`[data-point="${n}"]`))
     }
@@ -317,7 +275,7 @@ function Man2({
       const refLine = window.scrollY + window.innerHeight * NODE_LINE
       const tops = els.map((el: any) => el.getBoundingClientRect().top + window.scrollY)
       if (refLine <= tops[0]) {
-        // 顶部 → sysu 的渐入段：scrollY=0 时 s=-1（第 0 帧），sysu 到达参考线时 s=0
+        // 顶部 → 首节点的渐入段：scrollY=0 时 s=-1（第 0 帧），首节点到达参考线时 s=0
         const heroScroll = Math.max(1, tops[0] - window.innerHeight * NODE_LINE)
         sTarget = -1 + dwell(THREE.MathUtils.clamp(window.scrollY / heroScroll, 0, 1))
       } else if (refLine >= tops[M - 1]) {
@@ -580,7 +538,6 @@ export default function Scene() {
   const dofRangeRef = useRef(0.15)
   return (
     <>
-      <GradientBackground />
 
       <Suspense fallback={null}>
         <Lights />
