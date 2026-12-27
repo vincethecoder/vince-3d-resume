@@ -55,7 +55,7 @@ function Lights() {
   )
 }
 
-// me.glb：模型 + glb 自带相机动画（滚动分 5 段擦除）+ 自动对焦 + 眼睛跟随
+// me.glb：模型 + glb 自带相机动画（滚动分 6 段擦除）+ 自动对焦 + 眼睛跟随
 function Man2({
   focusRef,
   frameRef,

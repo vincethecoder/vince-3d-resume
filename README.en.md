@@ -105,7 +105,7 @@ To use your own character, replace `public/models/me.glb`, or rewrite `src/scene
 
 A pure front-end SPA, no backend and no router: `index.html` → `src/main.tsx` → `src/App.tsx` (one fixed `<Canvas>` 3D background + a scrollable HTML overlay).
 
-- **3D background**: `src/scene/Scene.tsx` loads `public/models/me.glb` and, using the glb's own camera animation, wipes through it in 5 scroll-driven segments, layering auto-focus depth-of-field and eye-follows-cursor on top. Lighting comes from `src/scene/Env.tsx` (`public/textures/env.hdr` as IBL).
+- **3D background**: `src/scene/Scene.tsx` loads `public/models/me.glb` and, using the glb's own camera animation, wipes through it in 6 scroll-driven segments, layering auto-focus depth-of-field and eye-follows-cursor on top. Lighting comes from `src/scene/Env.tsx` (`public/textures/env.hdr` as IBL).
 - **Scroll content**: `Hero` (About, inside `App.tsx`) → `src/ui/Resume.tsx` (résumé timeline) → `src/ui/Works.tsx` (works gallery + detail modal).
 - **Overlays**: `LoadingScreen` (masks the screen until the model loads), `NoiseOverlay` (film grain), scroll-darken / frosted right rail / hero decorative frame (all in `App.tsx`).
 - **Post-processing**: the `<EffectComposer>` order is DepthOfField → Bloom → SMAA; mind the order when changing effects, it affects compositing.
@@ -114,15 +114,15 @@ A pure front-end SPA, no backend and no router: `index.html` → `src/main.tsx` 
 The camera lines up with the résumé through `CameraAction`'s **frame convention** (24fps):
 
 ```
-frame 0                                                          last frame
-  │        │        │        │        │        │                    │
-focus-0  focus-1  focus-2  focus-3  focus-4  focus-5  ···  ···  focus-works
+frame 0                                                                   last frame
+  │        │        │        │        │        │        │                    │
+focus-0  focus-1  focus-2  focus-3  focus-4  focus-5  focus-6  ···  ···  focus-works
 hero    ├─50 fr.─┤ timeline nodes sit 50 frames apart      tail = works (any length)
 ```
 
 ```ts
 // src/data/focusPoints.ts — the single source of truth for entries / camera stops
-export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5'] as const
+export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5', 'focus-6'] as const
 export const FRAMES_PER_NODE = 50
 ```
 

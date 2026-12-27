@@ -7,7 +7,7 @@ const SOCIAL_LINKS = [
 ]
 
 // 履历数据。目前只有英文；中文切换隐藏，zh 复用英文内容。
-// 条数必须与 data/focusPoints.ts 的锚点数一致（当前 5），所以早期经历合并为一条。
+// 条数必须与 data/focusPoints.ts 的锚点数一致（当前 6），所以早期经历合并为一条。
 interface ResumeGroup {
   heading?: string
   logoImg?: string
@@ -89,6 +89,16 @@ const RESUME_EN: { title: string; entries: ResumeEntry[] } = {
       points: [
         'Completed a program in technical leadership and software architecture',
         'Built a Brazilian Jiu-Jitsu competition finder, test-first with Clean Architecture',
+      ],
+    },
+    {
+      period: '2026 – Present',
+      place: 'Keep Dreams Alive',
+      role: 'Independent Consultant',
+      points: [
+        'Led efforts to reduce critical-incident recovery time (MTTR) by 20% within 6 months, resolving data corruption in concurrent offline-to-online sync',
+        "Authored a modular iOS architecture pivotal to a fintech startup's Series A due diligence, estimated to deliver features 30% faster",
+        'Coached 5 underrepresented-minority-founded startups on mobile architecture, payment solutions and strategic hiring',
       ],
       groups: [{ heading: 'GitHub', sub: 'vincethecoder', links: SOCIAL_LINKS }],
     },

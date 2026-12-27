@@ -105,7 +105,7 @@ npm run lint       # ESLint
 
 纯前端 SPA，无后端、无路由：`index.html` → `src/main.tsx` → `src/App.tsx`（一个固定 `<Canvas>` 3D 背景 + 可滚动 HTML 叠层）。
 
-- **3D 背景**：`src/scene/Scene.tsx` 加载 `public/models/me.glb`，用 glb 自带的相机动画分 5 段被滚动「刮」着播放，再叠自动对焦景深与眼球跟随；灯光来自 `src/scene/Env.tsx`（`public/textures/env.hdr` 做 IBL）。
+- **3D 背景**：`src/scene/Scene.tsx` 加载 `public/models/me.glb`，用 glb 自带的相机动画分 6 段被滚动「刮」着播放，再叠自动对焦景深与眼球跟随；灯光来自 `src/scene/Env.tsx`（`public/textures/env.hdr` 做 IBL）。
 - **滚动内容**：`Hero`（About，在 `App.tsx` 内）→ `src/ui/Resume.tsx`（履历时间轴）→ `src/ui/Works.tsx`（作品集画廊 + 详情弹窗）。
 - **叠层效果**：`LoadingScreen`（模型加载完前的遮罩）、`NoiseOverlay`（胶片噪点）、滚动渐暗 / 磨砂右轨 / 首屏装饰画框（都在 `App.tsx`）。
 - **后期管线**：`<EffectComposer>` 里顺序为 DepthOfField → Bloom → SMAA，换效果时注意顺序会影响合成。
@@ -114,15 +114,15 @@ npm run lint       # ESLint
 镜头怎么跟履历对上，全靠 glb 里 `CameraAction` 的**帧约定**（24fps）：
 
 ```
-第 0 帧                                                          最后一帧
-  │        │        │        │        │        │                    │
-focus-0  focus-1  focus-2  focus-3  focus-4  focus-5  ···  ···  focus-works
+第 0 帧                                                                   最后一帧
+  │        │        │        │        │        │        │                    │
+focus-0  focus-1  focus-2  focus-3  focus-4  focus-5  focus-6  ···  ···  focus-works
 首屏     ├─ 50 帧 ─┤ 每个时间轴节点相隔 50 帧            尾段 = 作品区（长度任意）
 ```
 
 ```ts
 // src/data/focusPoints.ts —— 履历条数 / 相机停靠点的唯一真源
-export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5'] as const
+export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5', 'focus-6'] as const
 export const FRAMES_PER_NODE = 50
 ```
 
