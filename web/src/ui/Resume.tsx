@@ -72,7 +72,7 @@ const RESUME_EN: { title: string; entries: ResumeEntry[] } = {
       ],
     },
     {
-      period: '2019 – 2023',
+      period: '2019 – 2025',
       place: 'Twitter / X',
       role: 'Sr. Software Developer',
       points: [
